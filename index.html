@@ -189,7 +189,63 @@
       .story-art { min-height: 270px; order: 2; }
       .section { padding: 3.7rem 1.25rem; }
     }
-  .mix-example{max-width:850px;margin:1.25rem auto 0;padding:2rem;background:var(--espresso);color:var(--cream);border:1px solid #875a27}.mix-example h3{font-size:clamp(1.8rem,4vw,2.6rem);margin:.6rem 0}.mix-example>p{color:#e4d0bd;margin:.5rem 0 1.2rem}.mix-pictures{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.8rem}.mix-pictures figure{margin:0;background:var(--white);color:var(--cocoa)}.mix-pictures img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.mix-pictures figcaption{padding:.7rem;font-size:.85rem;line-height:1.35}.mix-pictures strong{display:block;color:#875a27;margin-top:.3rem}@media(max-width:760px){.mix-example{padding:1.25rem}.mix-pictures{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+  .mix-example{max-width:850px;margin:1.25rem auto 0;padding:2rem;background:var(--espresso);color:var(--cream);border:1px solid #875a27}.mix-example h3{font-size:clamp(1.8rem,4vw,2.6rem);margin:.6rem 0}.mix-example>p{color:#e4d0bd;margin:.5rem 0 1.2rem}.mix-pictures{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.8rem}.mix-pictures figure{margin:0;background:var(--white);color:var(--cocoa)}.mix-pictures img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.mix-pictures figcaption{padding:.7rem;font-size:.85rem;line-height:1.35}.mix-pictures strong{display:block;color:#875a27;margin-top:.3rem}@media(max-width:760px){.mix-example{padding:1.25rem}.mix-pictures{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .product img[src="lemon-bliss.png"],
+    .product img[src="peanut-butter-swirl.png"],
+    .mix-pictures img[src="lemon-bliss.png"],
+    .mix-pictures img[src="peanut-butter-swirl.png"] {
+      object-fit: contain;
+      background: var(--espresso);
+    }
+    .box-builder {
+      max-width: 850px;
+      margin: 1.25rem auto 0;
+      padding: 2rem;
+      background: var(--white);
+      border: 1px solid #ead9c5;
+    }
+    .box-builder h3 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: .6rem 0; }
+    .box-builder label { font-weight: 700; }
+    .box-builder select, .box-builder button {
+      font: inherit;
+      color: var(--cocoa);
+      border: 1px solid #b49473;
+      background: var(--white);
+      border-radius: 4px;
+      padding: .45rem .75rem;
+    }
+    .box-builder select { display: block; margin: .4rem 0 1.2rem; min-width: 160px; }
+    .box-builder button { cursor: pointer; }
+    .box-builder button:disabled { opacity: .45; cursor: default; }
+    .box-builder :focus-visible { outline: 3px solid #875a27; outline-offset: 3px; }
+    .flavor-picker { display: grid; gap: .5rem; }
+    .flavor-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .75rem;
+      padding: .65rem .8rem;
+      border: 1px solid #ead9c5;
+    }
+    .flavor-row small { display: block; color: #735e50; }
+    .quantity-controls { display: flex; align-items: center; gap: .6rem; }
+    .quantity-controls button { min-width: 2.3rem; }
+    .quantity-controls output { min-width: 1.5rem; text-align: center; font-weight: 700; }
+    .box-summary {
+      margin-top: 1.2rem;
+      padding: 1rem;
+      background: var(--paper);
+      border: 1px solid #ead9c5;
+    }
+    .box-summary p { margin: .2rem 0; }
+    .box-summary strong { font-size: 1.3rem; }
+    .box-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
+    @media (max-width: 760px) {
+      .box-builder { padding: 1.25rem; }
+      .flavor-row { padding: .6rem; }
+      .quantity-controls { gap: .35rem; }
+    }
+  </style>
 </head>
 <body>
   <div class="announcement">Big brownie energy. Every single bite.</div>
@@ -295,6 +351,29 @@
 
       <p><em>Box prices start with Classic brownies. Specialty upgrades are added for each selected brownie.</em></p>
     </div>
+
+    <section class="box-builder" id="box-builder" aria-labelledby="builder-title">
+      <div class="tag">Create your combination</div>
+      <h3 id="builder-title" tabindex="-1">Build Your Own Mix Box</h3>
+      <p>Choose a box size, then add your favorite flavors until the box is full.</p>
+      <label for="box-size">Box size</label>
+      <select id="box-size">
+        <option value="4">Box of 4 — $18.00</option>
+        <option value="6">Box of 6 — $26.00</option>
+        <option value="12">Box of 12 — $48.00</option>
+      </select>
+      <div class="flavor-picker" id="flavor-picker"></div>
+      <div class="box-summary" aria-live="polite" aria-atomic="true">
+        <p id="box-progress">0 of 4 brownies selected</p>
+        <p id="box-breakdown">Base $18.00 + upgrades $0.00</p>
+        <p>Total <strong id="box-total">$18.00</strong></p>
+      </div>
+      <div class="box-actions">
+        <button type="button" id="load-featured">Use featured mix</button>
+        <button type="button" id="reset-box">Clear selection</button>
+      </div>
+      <p><small>This calculator previews your box price. Online ordering is not enabled yet.</small></p>
+    </section>
   </div>
 </section>
 
@@ -356,6 +435,71 @@
       toggle.setAttribute('aria-expanded', 'false');
     }));
     document.getElementById('year').textContent = new Date().getFullYear();
+
+    const boxSizes = { 4: 1800, 6: 2600, 12: 4800 };
+    const boxFlavors = [
+      { name: 'The Classic', upgrade: 0 },
+      { name: 'The Oreo Obsession', upgrade: 50 },
+      { name: 'The Salted Pecan', upgrade: 75 },
+      { name: 'The Lemon Bliss', upgrade: 50 },
+      { name: 'The Peanut Butter Swirl', upgrade: 50 }
+    ];
+    const boxSize = document.getElementById('box-size');
+    const flavorPicker = document.getElementById('flavor-picker');
+    const quantities = boxFlavors.map(() => 0);
+    const money = cents => '$' + (cents / 100).toFixed(2);
+    boxFlavors.forEach((flavor, index) => {
+      const row = document.createElement('div');
+      row.className = 'flavor-row';
+      row.innerHTML = `<div><b>${flavor.name}</b><small>${flavor.upgrade ? '+' + money(flavor.upgrade) + ' per brownie' : 'Included in base price'}</small></div>
+        <div class="quantity-controls">
+          <button type="button" data-index="${index}" data-change="-1" aria-label="Remove ${flavor.name}">−</button>
+          <output id="quantity-${index}" aria-label="${flavor.name} quantity">0</output>
+          <button type="button" data-index="${index}" data-change="1" aria-label="Add ${flavor.name}">+</button>
+        </div>`;
+      flavorPicker.appendChild(row);
+    });
+    function renderBox() {
+      const size = Number(boxSize.value);
+      const count = quantities.reduce((sum, n) => sum + n, 0);
+      const upgrades = quantities.reduce((sum, n, i) => sum + n * boxFlavors[i].upgrade, 0);
+      quantities.forEach((n, i) => {
+        document.getElementById('quantity-' + i).textContent = n;
+      });
+      flavorPicker.querySelectorAll('button').forEach(button => {
+        const i = Number(button.dataset.index);
+        const change = Number(button.dataset.change);
+        button.disabled = change < 0 ? quantities[i] === 0 : count >= size;
+      });
+      document.getElementById('box-progress').textContent =
+        count + ' of ' + size + ' brownies selected' + (count === size ? ' · Box full' : '');
+      document.getElementById('box-breakdown').textContent =
+        'Base ' + money(boxSizes[size]) + ' + upgrades ' + money(upgrades);
+      document.getElementById('box-total').textContent = money(boxSizes[size] + upgrades);
+    }
+    flavorPicker.addEventListener('click', event => {
+      const button = event.target.closest('button[data-change]');
+      if (!button || button.disabled) return;
+      const i = Number(button.dataset.index);
+      quantities[i] += Number(button.dataset.change);
+      renderBox();
+    });
+    boxSize.addEventListener('change', () => {
+      const count = quantities.reduce((sum, n) => sum + n, 0);
+      if (count > Number(boxSize.value)) quantities.fill(0);
+      renderBox();
+    });
+    document.getElementById('reset-box').addEventListener('click', () => {
+      quantities.fill(0);
+      renderBox();
+    });
+    document.getElementById('load-featured').addEventListener('click', () => {
+      boxSize.value = '6';
+      [2, 1, 1, 1, 1].forEach((n, i) => quantities[i] = n);
+      renderBox();
+    });
+    renderBox();
   </script>
 </body>
 </html>
+
